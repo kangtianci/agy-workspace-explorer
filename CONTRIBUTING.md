@@ -48,8 +48,8 @@ export const folderRefresh = {
 
 | `extensionAreas` 成员 | 实际区域及位置 | 上下文 |
 | --- | --- | --- |
-| `sidebarShortcuts` | 侧列快捷键，在 DSH 收起、分屏、全屏按钮后。随原生快捷键组显示 | `sessionId` |
-| `previewActions` | 文件预览侧列按钮，在 DSH 原生预览、内置全屏及媒体或文档大纲按钮之后。支持小窗预览与独立预览 | `sessionId`、`preview: { name, path, size, mode }`，`mode` 为 `inline` 或 `standalone` |
+| `sidebarShortcuts` | 侧列快捷键，在 AGY 收起、分屏、全屏按钮后。随原生快捷键组显示 | `sessionId` |
+| `previewActions` | 文件预览侧列按钮，在 AGY 原生预览、内置全屏及媒体或文档大纲按钮之后。支持小窗预览与独立预览 | `sessionId`、`preview: { name, path, size, mode }`，`mode` 为 `inline` 或 `standalone` |
 | `fileFooter` | 文件浏览底栏，在视图按钮与预览窗格按钮之间 | `sessionId`、`folder: { path, workspaceRoot, selection }`、`actions.refreshFiles()` |
 | `fileToolbar` | 工具栏，在工作区内浏览之后 | 同文件浏览底栏 |
 
