@@ -49,7 +49,12 @@ export function usePreviewQuote(surface, onQuote, readSelection, frame, source) 
     };
     function bind() {
       selectionEvents?.abort();
-      const scope = iframe ? iframe.contentDocument : host;
+      let scope;
+      try {
+        scope = iframe ? iframe.contentDocument : host;
+      } catch {
+        return;
+      }
       if (!scope) return;
       selectionEvents = new AbortController();
       const options = { capture: true, signal: selectionEvents.signal };
@@ -62,7 +67,11 @@ export function usePreviewQuote(surface, onQuote, readSelection, frame, source) 
         // Let Office apply its final selection before reading it.
         clearTimeout(timer);
         timer = setTimeout(() => {
-          const selection = (iframe?.contentDocument ?? host.ownerDocument).getSelection();
+          let doc = host.ownerDocument;
+          if (iframe) {
+            try { doc = iframe.contentDocument ?? doc; } catch { return; }
+          }
+          const selection = doc.getSelection();
           const picked = latest.current(selection, event);
           if (!picked?.rect || !picked.text.trim()) { hide(); return; }
           const bounds = host.getBoundingClientRect();

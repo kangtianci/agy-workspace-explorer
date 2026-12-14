@@ -166,18 +166,26 @@ export function OfficePreview({ file, root, standalone, onQuote, beforePresent, 
     let ready = false;
     let lastAppearance;
     const controller = new AbortController();
+    let frameOrigin = '';
+    try {
+      const parsed = new URL(src, location.href).origin;
+      if (parsed && parsed !== 'null') frameOrigin = parsed;
+    } catch {}
+    const postTargetOrigin = frameOrigin || (location.origin && location.origin !== 'null' ? location.origin : '*');
     const update = () => {
       if (!ready || !surface.current?.isConnected) return;
       const appearance = officeAppearance(surface.current);
       if (lastAppearance?.dark === appearance.dark && lastAppearance.inset === appearance.inset &&
           lastAppearance.outlineTop === appearance.outlineTop) return;
       lastAppearance = appearance;
-      const targetOrigin = location.origin && location.origin !== 'null' ? location.origin : '*';
-      frame.current?.contentWindow?.postMessage({ type: 'dwe-office-appearance', ...appearance }, targetOrigin);
+      frame.current?.contentWindow?.postMessage({ type: 'dwe-office-appearance', ...appearance }, postTargetOrigin);
     };
-    const bootTimer = setTimeout(() => setStatus('failed'), 15_000);
+    const bootTimer = setTimeout(() => setStatus('failed'), 25_000);
     window.addEventListener('message', event => {
-      const originAllowed = event.origin === location.origin || location.origin === 'null'
+      const originAllowed = event.origin === location.origin
+        || (frameOrigin && event.origin === frameOrigin)
+        || location.origin === 'null'
+        || event.origin === 'null'
         || (location.protocol === 'plugin:' && String(event.origin).startsWith('plugin://'));
       if (!frame.current || event.source !== frame.current.contentWindow
         || !originAllowed || event.data?.type !== 'dwe-office-state') return;

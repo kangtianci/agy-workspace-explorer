@@ -732,3 +732,26 @@ test('PreviewSessionHub 短轮询、SSE 并发回收与 HTTP /poll 接口', asyn
     else globalThis.__ANTIGRAVITY_SIDECAR_SEARCH__ = oldSearch;
   }
 });
+
+test('Office viewer 响应头允许宿主跨源嵌入并兼容跨源 postMessage 握手', async () => {
+  const fixture = makeFixture();
+  const { instance, base, cleanupFixture } = await startTestServer(fixture);
+  try {
+    const viewerRes = await fetch(base + '/api/agy.workspaceExplorer/office?file=viewer');
+    assert.equal(viewerRes.status, 200);
+    const csp = viewerRes.headers.get('content-security-policy') || '';
+    assert.equal(csp.includes('frame-ancestors'), false);
+    assert.equal(csp.includes('plugin:'), true);
+    assert.equal(csp.includes('http://127.0.0.1:*'), true);
+    assert.equal(viewerRes.headers.get('cross-origin-resource-policy'), 'cross-origin');
+
+    const clientRes = await fetch(base + '/api/agy.workspaceExplorer/office?file=client');
+    assert.equal(clientRes.status, 200);
+    const clientCode = await clientRes.text();
+    assert.equal(clientCode.includes("parent.postMessage({ type: 'dwe-office-state', state }, location.origin)"), false);
+    assert.equal(clientCode.includes('isSameOriginParent'), true);
+  } finally {
+    await instance.close();
+    cleanupFixture();
+  }
+});

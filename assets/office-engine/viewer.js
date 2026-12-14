@@ -5,7 +5,22 @@
   const ticket = params.get('ticket');
   const name = params.get('name');
   const container = document.getElementById('office-view');
-  const send = state => parent.postMessage({ type: 'dwe-office-state', state }, location.origin);
+  const isSameOriginParent = (() => {
+    try {
+      return Boolean(location.origin && location.origin !== 'null' && parent.location.origin === location.origin);
+    } catch {
+      return false;
+    }
+  })();
+  const parentTargetOrigin = isSameOriginParent ? location.origin : '*';
+  const send = (state, detail) => {
+    const payload = detail ? { type: 'dwe-office-state', state, detail } : { type: 'dwe-office-state', state };
+    try {
+      parent.postMessage(payload, parentTargetOrigin);
+    } catch {
+      parent.postMessage(payload, '*');
+    }
+  };
 
   if (!/^[0-9a-f-]{36}$/i.test(ticket ?? '') || !name || typeof globalThis.OfficeEngine?.mount !== 'function') {
     send('failed');
@@ -38,7 +53,7 @@
 
   setAppearance(params.get('theme') === 'dark', Number(params.get('inset')), Number(params.get('outlineTop')));
   window.addEventListener('message', event => {
-    if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'dwe-office-appearance') return;
+    if (event.source !== parent || event.data?.type !== 'dwe-office-appearance') return;
     setAppearance(event.data.dark === true, event.data.inset, event.data.outlineTop);
   });
 
@@ -98,10 +113,14 @@
       editable: false, allowEdit: false, allowSave: false, allowDownload: false, allowOpen: false,
       toolbar: false, fileMenu: false, thumbnails: false, comments: false, captureSelectAll: false,
       onLoad: () => send('loaded'),
-      onError: () => send('failed'),
+      onError: err => {
+        console.error('[office-viewer]', err);
+        send('failed', err?.message || String(err || ''));
+      },
     });
     send('ready');
-  } catch {
-    send('failed');
+  } catch (err) {
+    console.error('[office-viewer]', err);
+    send('failed', err?.message || String(err || ''));
   }
 })();

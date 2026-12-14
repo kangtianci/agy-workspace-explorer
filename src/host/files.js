@@ -829,12 +829,12 @@ export async function handleOfficeAssetRequest(request) {
     'cache-control': file === 'office-engine.embed.js' ? 'private, max-age=3600' : 'no-store',
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
-    'cross-origin-resource-policy': 'same-origin',
+    'cross-origin-resource-policy': 'cross-origin',
   };
   if (file === 'viewer.html') {
-    headers['content-security-policy'] = "default-src 'none'; script-src 'self'; worker-src blob:; " +
-      "connect-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src data: blob:; " +
-      "base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+    headers['content-security-policy'] = "default-src 'none'; script-src 'self' http://127.0.0.1:* http://localhost:* plugin:; worker-src blob:; " +
+      "connect-src 'self' http://127.0.0.1:* http://localhost:* plugin:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src data: blob:; " +
+      "base-uri 'none'; form-action 'none'";
   }
   try {
     const bytes = await readFile(new URL('../../assets/office-engine/' + file, import.meta.url));

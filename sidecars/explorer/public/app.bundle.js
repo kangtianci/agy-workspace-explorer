@@ -20551,7 +20551,12 @@ ${body}`;
       };
       function bind() {
         selectionEvents?.abort();
-        const scope = iframe ? iframe.contentDocument : host;
+        let scope;
+        try {
+          scope = iframe ? iframe.contentDocument : host;
+        } catch {
+          return;
+        }
         if (!scope) return;
         selectionEvents = new AbortController();
         const options = { capture: true, signal: selectionEvents.signal };
@@ -20566,7 +20571,15 @@ ${body}`;
           if (event.type === "keyup" && !/^(?:Arrow\w+|Home|End|PageUp|PageDown|Shift|a)$/i.test(event.key)) return;
           clearTimeout(timer);
           timer = setTimeout(() => {
-            const selection = (iframe?.contentDocument ?? host.ownerDocument).getSelection();
+            let doc = host.ownerDocument;
+            if (iframe) {
+              try {
+                doc = iframe.contentDocument ?? doc;
+              } catch {
+                return;
+              }
+            }
+            const selection = doc.getSelection();
             const picked = latest.current(selection, event);
             if (!picked?.rect || !picked.text.trim()) {
               hide();
@@ -20790,17 +20803,23 @@ ${body}`;
       let ready = false;
       let lastAppearance;
       const controller = new AbortController();
+      let frameOrigin = "";
+      try {
+        const parsed = new URL(src, location.href).origin;
+        if (parsed && parsed !== "null") frameOrigin = parsed;
+      } catch {
+      }
+      const postTargetOrigin = frameOrigin || (location.origin && location.origin !== "null" ? location.origin : "*");
       const update2 = () => {
         if (!ready || !surface.current?.isConnected) return;
         const appearance = officeAppearance(surface.current);
         if (lastAppearance?.dark === appearance.dark && lastAppearance.inset === appearance.inset && lastAppearance.outlineTop === appearance.outlineTop) return;
         lastAppearance = appearance;
-        const targetOrigin = location.origin && location.origin !== "null" ? location.origin : "*";
-        frame.current?.contentWindow?.postMessage({ type: "dwe-office-appearance", ...appearance }, targetOrigin);
+        frame.current?.contentWindow?.postMessage({ type: "dwe-office-appearance", ...appearance }, postTargetOrigin);
       };
-      const bootTimer = setTimeout(() => setStatus("failed"), 15e3);
+      const bootTimer = setTimeout(() => setStatus("failed"), 25e3);
       window.addEventListener("message", (event) => {
-        const originAllowed = event.origin === location.origin || location.origin === "null" || location.protocol === "plugin:" && String(event.origin).startsWith("plugin://");
+        const originAllowed = event.origin === location.origin || frameOrigin && event.origin === frameOrigin || location.origin === "null" || event.origin === "null" || location.protocol === "plugin:" && String(event.origin).startsWith("plugin://");
         if (!frame.current || event.source !== frame.current.contentWindow || !originAllowed || event.data?.type !== "dwe-office-state") return;
         clearTimeout(bootTimer);
         if (event.data.state === "ready") {
