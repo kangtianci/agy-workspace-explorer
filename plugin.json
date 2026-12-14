@@ -1,0 +1,21 @@
+{
+  "name": "agy-workspace-explorer",
+  "displayName": "Workspace Explorer",
+  "description": "Google Antigravity 跨平台本地资源管理器与离线预览工作台：支持多标签/分屏文件浏览、系统级独立预览窗口、内置 PDF.js 与 office-engine 本地预览、音视频胶囊、3D/压缩包扩展格式及划词精准引用到对话。",
+  "version": "1.3.5",
+  "author": {
+    "name": "tm5452 (ported to Google Antigravity)",
+    "url": "https://github.com/tm5452/dsh-workspace-explorer"
+  },
+  "homepage": "https://github.com/kangtianci/agy-workspace-explorer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kangtianci/agy-workspace-explorer.git"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开工作区资源管理器浏览项目文件与预览 PDF/Office 文档",
+    "把当前文件在独立预览窗口中打开并同步阅读位置",
+    "在资源管理器中列出当前工作区最近修改的文档"
+  ]
+}
